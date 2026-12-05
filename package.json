@@ -1,0 +1,24 @@
+{
+  "name": "j03huay-arcade-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hono API for the Arcade's Battleship: accounts, sessions and games, stored in MongoDB.",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file=.env src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "author": "Hanfei Yang",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "dependencies": {
+    "@firefly13/arcade-core": "^0.3.0",
+    "@hono/node-server": "^2.1.11",
+    "bcrypt": "^6.0.0",
+    "hono": "^4.13.23",
+    "mongodb": "^7.10.0"
+  }
+}
