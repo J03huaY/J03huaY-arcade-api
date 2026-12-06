@@ -7,12 +7,12 @@
   "scripts": {
     "dev": "node --watch --env-file=.env src/server.js",
     "start": "node src/server.js",
-    "test": "node --test"
+    "test": "node --env-file-if-exists=.env --test --test-force-exit"
   },
   "author": "Hanfei Yang",
   "license": "MIT",
   "engines": {
-    "node": ">=20.6"
+    "node": ">=22"
   },
   "dependencies": {
     "@firefly13/arcade-core": "^0.3.0",
