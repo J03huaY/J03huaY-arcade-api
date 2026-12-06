@@ -35,3 +35,33 @@ export async function requireUser(c, next) {
 	await next();
 
 }
+
+/**
+ * Like requireUser, but never stops the request: for routes that logged-out visitors
+ * may also use (GET /api/games/:id shows finished games to anyone).
+ *   - a valid "Bearer <token>": c.set('user', user) and c.set('token', token)
+ *   - anything else (no header, bad format, unknown token): c.set('user', null)
+ * Then always await next().
+ * @param {import('hono').Context} c
+ * @param {() => Promise<void>} next
+ */
+export async function optionalUser(c, next) {
+	const auth = c.req.header('Authorization') ?? '';
+	
+	let token = null;
+	let user = null;
+	
+	if (auth.startsWith('Bearer ')) {
+		token = auth.slice(7);
+		user= await findUserBySession(getDb(), token);
+	}
+	
+	c.set('user', user);
+	if (user !== null) {
+		c.set('token', token);
+	}
+	
+
+	
+	await next();
+}

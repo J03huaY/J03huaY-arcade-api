@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { auth } from './routes/auth.js';
+import { games } from './routes/games.js';
 
 
 export const app = new Hono();
@@ -10,6 +11,8 @@ app.get('/api/health', (c) => {
 })
 
 app.route('/api/auth', auth);
+
+app.route('/api/games', games);
 
 app.notFound((c) => {
     return c.json({error: 'Not found' }, 404);

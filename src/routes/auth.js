@@ -81,24 +81,3 @@ auth.post('/logout', requireUser, async (c) => {
     return c.json({ok: true}, 200);
 
 })
-// TODO: POST /signup   body: { username, email, password }
-//   - read the JSON body. If it is not valid JSON, c.req.json() throws:
-//     catch that and answer 400 (otherwise onError turns it into a 500).
-//   - validateSignup. Invalid: 400 { error: 'Invalid input', fields: result.errors }
-//   - email already used: 409 { error: 'That email is already registered' }
-//     (MongoDB throws an error with code 11000 when the unique index is broken)
-//   - hash the password, insert the user, start a session
-//   - 201 { user: publicUser(user), token }
-
-// TODO: POST /login    body: { email, password }
-//   - bad JSON: 400. validateLogin fails: 400 { error: 'Invalid input', fields }
-//   - no user with that email, or the password does not match:
-//     401 { error: 'Wrong email or password' }   (the same message for both, so
-//     nobody can use the login form to find out which emails have accounts)
-//   - start a new session: 200 { user: publicUser(user), token }
-
-// TODO: POST /logout   needs requireUser
-//   - delete this request's session: 200 { ok: true }
-
-// TODO: GET /me        needs requireUser
-//   - 200 { user: publicUser(user) }
