@@ -54,7 +54,7 @@ export function sunkShips(board) {
 /**
  * Which player in the game this user is: 0, 1, or -1 if they are not in it
  * (or if userId is null/undefined, for a logged-out visitor).
- * userId may be an ObjectId or a string; compare them as strings.
+ * userId may be an ObjectId or a string; they are compared as strings.
  * @param {object} game
  * @param {import('mongodb').ObjectId | string | null | undefined} userId
  * @returns {0 | 1 | -1}

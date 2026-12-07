@@ -5,7 +5,7 @@ import { games } from './routes/games.js';
 
 export const app = new Hono();
 
-//   Answers 200 with { ok: true }, so you (and Render) can check the API is up.
+// Answers 200 { ok: true }, so Render (or anyone) can check the API is up.
 app.get('/api/health', (c) => {
     return c.json({ok:true}, 200);
 })

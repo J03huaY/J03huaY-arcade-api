@@ -1,6 +1,4 @@
-// Middleware runs before a route's handler. Put it in front of any route that needs a
-// logged-in user:
-//
+// Middleware runs before a route's handler, e.g.
 //   auth.get('/me', requireUser, (c) => { const user = c.get('user'); ... });
 
 import { findUserBySession } from './sessions.js';
@@ -10,10 +8,8 @@ import { getDb } from '../db.js'
 /**
  * Reads the "Authorization: Bearer <token>" header and finds the user for that token.
  *   - no header, a header that does not start with "Bearer ", or a token with no
- *     live session: answer 401 with { error: 'Not logged in' } and stop
- *     (do not call next()).
- *   - otherwise: c.set('user', theUserDocument), c.set('token', token), then await next().
- * Get the database with getDb() from ../db.js.
+ *     live session: answers 401 { error: 'Not logged in' } and the route never runs.
+ *   - otherwise: sets c.get('user') to the user document and c.get('token') to the token.
  * @param {import('hono').Context} c
  * @param {() => Promise<void>} next
  */
@@ -39,9 +35,9 @@ export async function requireUser(c, next) {
 /**
  * Like requireUser, but never stops the request: for routes that logged-out visitors
  * may also use (GET /api/games/:id shows finished games to anyone).
- *   - a valid "Bearer <token>": c.set('user', user) and c.set('token', token)
- *   - anything else (no header, bad format, unknown token): c.set('user', null)
- * Then always await next().
+ *   - a valid "Bearer <token>": c.get('user') is the user, c.get('token') the token
+ *   - anything else (no header, bad format, unknown token): c.get('user') is null
+ * The route always runs.
  * @param {import('hono').Context} c
  * @param {() => Promise<void>} next
  */

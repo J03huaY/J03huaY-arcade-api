@@ -52,8 +52,8 @@ export function validateSignup(body) {
 /**
  * Rules for logging in: email and password must both be non-empty strings.
  * The email is trimmed and lowercased so it matches how signup stored it.
- * No length rules here: a wrong password should get "wrong email or password"
- * from the route, not a validation error.
+ * No length rules here: a wrong password gets a 401 from the route, not a
+ * validation error.
  * @param {unknown} body
  * @returns {{ ok: true, value: { email: string, password: string } }
  *         | { ok: false, errors: Record<string, string> }}

@@ -14,7 +14,7 @@ export const SESSION_DAYS = 7;
 
 /**
  * Starts a new session for a user and returns its token.
- * Make the token with randomBytes(32).toString('hex'), so nobody can guess it.
+ * The token is 32 random bytes written as hex, so nobody can guess it.
  * @param {import('mongodb').Db} db
  * @param {import('mongodb').ObjectId} userId
  * @returns {Promise<string>}  the token

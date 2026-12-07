@@ -6,14 +6,12 @@ import { gameSummary, gameView, playerIndex, sunkShips } from '../games/view.js'
 import { isValidGameId, validateShot } from '../games/validate.js';
 import { ObjectId } from 'mongodb';
 
-// Mounted under /api/games in app.js:
-//   app.route('/api/games', games);
+// Mounted under /api/games in app.js.
 //
 // The game document and the response shapes are described in ../games/view.js.
 // Every game in a response goes through gameView(game, viewerId) or gameSummary(game),
 // so the opponent's unhit ships never leave the server.
-// Turn the :id from the URL into an ObjectId with new ObjectId(id) (import it from 'mongodb'),
-// but only after isValidGameId(id) said yes.
+// An :id from the URL is only turned into an ObjectId after isValidGameId(id) accepts it.
 
 export const games = new Hono();
 
@@ -80,13 +78,8 @@ games.post('/:id/players', requireUser, async(c) => {
 })
 
 
-//   - updateBoard the opponent's board, then work out:
-//       hit:  the square has a ship
-//       sunk: the ship's name if this shot sank it, otherwise null
-//       if isGameComplete: status 'finished', winner = this player, turn null
-//       otherwise:         turn = the other player
-//     save boards, turn, status, winner and lastShot
-//   - 201 { shot: { x, y, hit, sunk }, game: gameView(updatedGame, user._id) }
+// Fires at the opponent's board. sunk is the ship's name if this shot sank it, otherwise null.
+// The last ship sunk ends the game with this player as the winner; otherwise the turn passes.
 games.post('/:id/shots', requireUser, async (c) => {
 	const user = c.get('user');
 	const id = c.req.param('id');
