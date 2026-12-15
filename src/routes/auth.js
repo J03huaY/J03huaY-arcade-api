@@ -5,6 +5,7 @@ import { deleteSession, createSession } from '../auth/sessions.js';
 import { getDb } from '../db.js';
 import { validateLogin, validateSignup } from '../auth/validate.js';
 import { checkPassword, hashPassword } from '../auth/password.js';
+import { signTicket } from '../auth/tickets.js';
 
 // Every route here is mounted under /api/auth in app.js:
 //   app.route('/api/auth', auth);
@@ -80,4 +81,10 @@ auth.post('/logout', requireUser, async (c) => {
     await deleteSession(getDb(), token);
     return c.json({ok: true}, 200);
 
+})
+
+auth.post('/ticket', requireUser, (c) => {
+    const user = c.get('user');
+    const ticket = signTicket(user);
+    return c.json({ ticket}, 200);
 })

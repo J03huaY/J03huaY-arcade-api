@@ -3,6 +3,8 @@
 import { serve } from '@hono/node-server';
 import { app } from './app.js';
 import { connectDb, ensureIndexes } from './db.js';
+import { WebSocketServer } from 'ws';
+
 
 const { MONGODB_URI, DB_NAME = 'arcade', PORT = '3000' } = process.env;
 
@@ -14,6 +16,10 @@ if (!MONGODB_URI) {
 const db = await connectDb(MONGODB_URI, DB_NAME);
 await ensureIndexes(db);
 
-serve({ fetch: app.fetch, port: Number(PORT) }, (info) => {
-	console.log(`API listening on http://localhost:${info.port}`);
-});
+const wss = new WebSocketServer({ noServer: true });
+  
+serve({ fetch: app.fetch, port: Number(PORT), websocket: { server: wss } }, (info) => {
+		console.log(`API listening on http://localhost:${info.port}`);  
+})	
+
+
