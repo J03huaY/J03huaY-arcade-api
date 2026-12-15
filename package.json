@@ -15,7 +15,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@firefly13/arcade-core": "^0.3.0",
+    "@firefly13/arcade-core": "^0.4.0",
     "@hono/node-server": "^2.1.11",
     "bcrypt": "^6.0.0",
     "hono": "^4.13.23",
