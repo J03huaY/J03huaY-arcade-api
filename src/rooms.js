@@ -6,7 +6,7 @@
 //      players: player[],
 //      turn: userId, // whose turn now
 //      prevBid: { quantity, face, by }, // the last bid (by = userId); null at the start of a round
-//      winner: userId,
+//      winner: userId / null,
 //   }
 // A player:
 //   {
@@ -58,14 +58,41 @@ export function sendView(room) {
 }
 
 /**
- * Update the room for the next turn
+ * Can this player take a turn? They need dice left and an open connection.
+ */
+export function canPlay(p) {
+    return p.dice.length > 0 && p.status === 'online';
+}
+
+/**
+ * Pass the turn to the next player who can play, skipping players who are out or offline.
  */
 export function nextPlayer(room) {
     const n = room.players.length;
-    let i = room.players.findIndex((p) => p.userId === room.turn);
-    i = (i + 1) % n; // in case it is the last one
-    
-    while (room.players[i].dice.length === 0) i = (i + 1) % n;
-    room.turn = room.players[i].userId;
+    const i = room.players.findIndex((p) => p.userId === room.turn);
+    // try each player at most once, so this can never loop forever
+    for (let step = 1; step <= n; step++) {
+        const next = room.players[(i + step) % n];
+        if (canPlay(next)) {
+            room.turn = next.userId;
+            return;
+        }
+    }
+}
 
+/**
+ * The game needs at least 2 players who can play. If fewer are left, finish it.
+ * Returns true if the game is now finished.
+ */
+export function endIfTooFew(room) {
+    const alive = room.players.filter((p) => p.dice.length > 0);   
+    const active = alive.filter((p) => p.status === 'online');     
+    let winner;
+    if (alive.length === 1) winner = alive[0].userId;            // normal end: the last player holding dice wins
+    else if (active.length < 2) winner = active.length === 1 ? active[0].userId : null;        // the others left: the one still here wins (nobody left -> null)
+    else return false;                               // enough players, keep going
+    room.status = 'finished';
+    room.winner = winner;
+    room.turn = null;
+    return true;
 }

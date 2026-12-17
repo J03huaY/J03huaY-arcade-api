@@ -4,7 +4,7 @@ import { games } from './routes/games.js';
 import { upgradeWebSocket } from '@hono/node-server'
 import { verifyTicket } from './auth/tickets.js';
 import { liarsDice } from './routes/liarsDice.js';
-import { MAX_PLAYERS, rooms, generateView, sendView, MIN_PLAYERS, DICE_PER_PLAYER, nextPlayer } from './rooms.js';
+import { MAX_PLAYERS, rooms, generateView, sendView, MIN_PLAYERS, DICE_PER_PLAYER, nextPlayer, endIfTooFew, canPlay } from './rooms.js';
 import { rollDice, isHigherBid, resolveChallenge } from '@firefly13/arcade-core';
 
 export const app = new Hono();
@@ -197,15 +197,12 @@ app.get(
 
                 // is the game over?
                 const alive = room.players.filter((p) => p.dice.length > 0);
-                if (alive.length === 1) {
-                    room.status = 'finished';
-                    room.winner = alive[0].userId;
-                    room.turn = null;
-                } else {
-                    for (const p of alive) p.dice = rollDice(p.dice.length);
+                
+                if (!endIfTooFew(room)) {
+                    for (const p of alive) p.dice = rollDice(p.dice.length);   
                     room.prevBid = null;
-                    room.turn = loserId;                         
-                    if (loser.dice.length === 0) nextPlayer(room);   
+                    room.turn = loserId;
+                    if (!canPlay(loser)) nextPlayer(room);   // the loser starts, unless they are out or offline
                 }
 
                 sendView(room);
@@ -230,6 +227,11 @@ app.get(
             if (existing && existing.ws === ws) {
                 existing.status = 'disconnected';
                 existing.ws = null;
+                if (room.status === 'playing') {
+                    const ended = endIfTooFew(room);
+
+                    if (!ended && room.turn === existing.userId) nextPlayer(room);
+                }
             }
             
             sendView(room);
