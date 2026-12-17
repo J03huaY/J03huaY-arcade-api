@@ -17,6 +17,10 @@
 //       status: 'online', // could be 'disconnected'
 //   }
 
+
+import { ObjectId } from 'mongodb';
+import { getDb } from './db.js';
+
 export const MAX_PLAYERS = 6;
 export const MIN_PLAYERS = 3;
 export const DICE_PER_PLAYER = 5;
@@ -94,5 +98,21 @@ export function endIfTooFew(room) {
     room.status = 'finished';
     room.winner = winner;
     room.turn = null;
+    // save game since games end here
+    saveGame(room).catch((err) => console.error('Could not save the game', err));
     return true;
+}
+
+
+/**
+ * Saves a finished game to MongoDB, so restarting the API does not lose it.
+ * Collection liarsdice_games; user ids are ObjectIds, like in users and the Battleship games.
+ */
+export async function saveGame(room) {
+    await getDb().collection('liarsdice_games').insertOne({
+        gameId: room.gameId,
+        players: room.players.map((p) => ({ userId: new ObjectId(p.userId), username: p.username })),
+        winner: room.winner === null ? null : new ObjectId(room.winner),     
+        finishedAt: new Date()     
+    });
 }
