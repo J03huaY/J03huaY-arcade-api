@@ -29,4 +29,21 @@ liarsDice.post('/', requireUser, async(c) => {
     return c.json({ gameId}, 201);
 })
 
+/**
+ * Can the logged-in user open this room?
+ *   404: no such room
+ *   409: the game has started (or ended) and this user is not one of its players
+ *   200: { status }. Players can always come back, so reconnecting still works.
+ */
+liarsDice.get('/:id', requireUser, (c) => {
+    const room = rooms.get(c.req.param('id'));
+    // '==' for both null and undefined
+    if (room == null) return c.json({ error: 'Game not found' }, 404);
+
+    const userId = c.get('user')._id.toString();   // rooms keep ids as strings
+    const isPlayer = room.players.some((p) => p.userId === userId);
+    if (!isPlayer && room.status !== 'waiting') return c.json({ error: 'This game has already started' }, 409);
+
+    return c.json({ status: room.status }, 200);
+});
 
