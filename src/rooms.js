@@ -5,7 +5,7 @@
 //      status: 'playing', // could be 'waiting', 'finished'
 //      players: player[],
 //      turn: userId, // whose turn now
-//      prevBid: bid, // who made the last bid and info
+//      prevBid: { quantity, face, by }, // the last bid (by = userId); null at the start of a round
 //      winner: userId,
 //   }
 // A player:
@@ -18,7 +18,7 @@
 //   }
 
 export const MAX_PLAYERS = 6;
-export const MIN_PLAYERS = 2;
+export const MIN_PLAYERS = 3;
 export const DICE_PER_PLAYER = 5;
 export const rooms = new Map();
 
@@ -64,7 +64,7 @@ export function nextPlayer(room) {
     const n = room.players.length;
     let i = room.players.findIndex((p) => p.userId === room.turn);
     i = (i + 1) % n; // in case it is the last one
-    // losers lose all the dice
+    
     while (room.players[i].dice.length === 0) i = (i + 1) % n;
     room.turn = room.players[i].userId;
 
